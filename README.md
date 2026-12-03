@@ -5,14 +5,11 @@ Deploy with **Netlify Git or CLI deploy** (drag-and-drop does not build function
 ## Netlify environment variables
 | Name | Value |
 |---|---|
-| VAPID_PUBLIC | BHc52cw95Nuh6jrN-5jiRhEvndT-kaNT1vW1shbya24smk35HZPBXnv1wcjx7xTvOEzAlwN1YNDjSe_6vzTDDQk |
-| VAPID_PRIVATE | PQfaK9bLlCTqh76xQ0XpFdZ6lqmXVXN1nSJd-YemS7M |
-| VAPID_SUBJECT | mailto:you@yourdomain.co.za |
-| ADMIN_PIN | your organiser PIN (also set ADMIN_PIN in index.html) |
+| ADMIN_PIN | optional override; default 700506 is set in netlify/functions/push.mjs |
 | ORGANISER | Salcoms Digital Solutions |
 | SPONSOR_PINS | Nandos:4821,Checkers:7730  (name:pin, comma separated) |
 
-Keep VAPID_PRIVATE secret. Generate new keys any time; subscribers must then re-enable notifications.
+VAPID keys are set at the top of netlify/functions/push.mjs (no env vars needed). Keep the private key secret. If you change keys, subscribers must re-enable notifications.
 
 ## Shared data
-Entries, coupons and chat are stored in Firestore. Paste your Firebase web config into FB_CONFIG in index.html, otherwise everything stays on one device (demo mode).
+Entries, coupons and chat are stored in Firestore. Firebase config (project stayco-38f76) is set in FB_CONFIG in index.html. Make sure Firestore is created and rules allow the raffle collections.

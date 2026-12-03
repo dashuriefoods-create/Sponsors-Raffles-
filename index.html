@@ -50,7 +50,14 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--ink);out
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 /* ===== SETTINGS ===== */
-const FB_CONFIG=null; /* paste your Firebase web config object here to share entries between phones */
+const FB_CONFIG={
+  apiKey: "AIzaSyDkYpzVsVbzaNaM6W2p1-Ggc_w4YYXBfT4",
+  authDomain: "stayco-38f76.firebaseapp.com",
+  projectId: "stayco-38f76",
+  storageBucket: "stayco-38f76.firebasestorage.app",
+  messagingSenderId: "44424328968",
+  appId: "1:44424328968:web:8a10d0e60d3419e4dd1ebd"
+};
 const ADMIN_PIN='2468'; /* change this */
 const ORGANISER='Salcoms Digital Solutions';
 const API='/api/push'; /* Netlify function that sends push notifications */
