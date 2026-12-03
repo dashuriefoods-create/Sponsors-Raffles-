@@ -58,7 +58,6 @@ const FB_CONFIG={
   messagingSenderId: "44424328968",
   appId: "1:44424328968:web:8a10d0e60d3419e4dd1ebd"
 };
-const ADMIN_PIN='2468'; /* change this */
 const ORGANISER='Salcoms Digital Solutions';
 const API='/api/push'; /* Netlify function that sends push notifications */
 /* ==================== */
@@ -117,13 +116,34 @@ function adminHTML(){if(S.role!=='org')return`<div class="card" id="adm"><p clas
 const push=(to,title,body,url)=>api({a:'send',pin:S.pin,to,title,body,url});
 const A={
  tab(d){S.tab=d.t;if(d.t!=='admin')S.thread=null;loadMsgs(1)},
- async pushon(){try{if(!('serviceWorker' in navigator)||!('PushManager' in window))return toast('Not supported here. On iPhone, add the app to your Home Screen first');if(await Notification.requestPermission()!=='granted')return toast('Notifications are blocked in your browser settings');
-  const reg=await navigator.serviceWorker.ready,{key}=await (await fetch(API)).json(),sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(key)});await api({a:'sub',uid:me.id,sub,prefs:S.prefs});LS.s('push',1);S.push=true;toast('Notifications are on');render()}catch(e){toast('Could not turn on notifications')}},
+ async pushon(){try{
+  if(!window.isSecureContext)return toast('Notifications need HTTPS. Open the published Netlify HTTPS address.');
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return toast('This browser does not support push notifications. On iPhone, install the app to your Home Screen.');
+  if(Notification.permission==='denied')return toast('Notifications are blocked. Allow them in your browser or phone site settings, then try again.');
+  const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+  if(permission!=='granted')return toast('Notification permission was not granted.');
+  const kr=await fetch(API,{cache:'no-store'});if(!kr.ok)throw new Error('Push service unavailable (HTTP '+kr.status+'). Check the Netlify function deployment.');
+  const kd=await kr.json();if(!kd.key)throw new Error(kd.error||'Push public key is missing in Netlify environment variables.');
+  const registration=await navigator.serviceWorker.register('/sw.js',{scope:'/'});
+  await navigator.serviceWorker.ready;
+  const reg=await navigator.serviceWorker.getRegistration('/');
+  if(!reg)throw new Error('Service worker did not register. Check that /sw.js is published at the site root.');
+  let sub=await reg.pushManager.getSubscription();
+  if(sub){
+    const oldKey=sub.options&&sub.options.applicationServerKey;
+    const oldEncoded=oldKey?btoa(String.fromCharCode(...new Uint8Array(oldKey))).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,''):'';
+    if(oldEncoded!==kd.key){await sub.unsubscribe();sub=null}
+  }
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(kd.key)});
+  const saved=await api({a:'sub',uid:me.id,sub:sub.toJSON(),prefs:S.prefs});
+  if(!saved||!saved.ok)throw new Error(saved&&saved.error||'The server did not save your notification token.');
+  LS.s('push',1);S.push=true;toast('Notifications are on');render();
+ }catch(e){console.error('Push setup failed:',e);toast('Notifications failed: '+(e.message||'unknown error'))}},
  pref(d){const n=d.n;S.prefs=S.prefs.includes(n)?S.prefs.filter(x=>x!==n):S.prefs.concat(n);LS.s('prefs',S.prefs);if(S.push)api({a:'prefs',uid:me.id,prefs:S.prefs}).catch(()=>{});render()},
  async enter(){const name=$('#n').value.trim(),m=mk();if(name.length<2)return toast('Enter your full name');if(!$('#ok').checked)return toast('Tick the box to agree');
   try{const id=m+'_'+me.id,ex=await DB.get('entries',id);me.name=name;LS.s('me',me);if(ex){S.mine[m]={no:ex.no,name:ex.name};LS.s('mine',S.mine);toast('You’re already entered this month');return load()}
    const no=String(S.entries.length+1).padStart(3,'0');await DB.set('entries',id,{name,uid:me.id,month:m,no,at:Date.now()});S.mine[m]={no,name};LS.s('mine',S.mine);toast('You’re in. Good luck!');load()}catch(e){toast('Could not enter. Check your connection and try again')}},
- async adm(){const p=prompt('Organiser or sponsor PIN');if(p===null)return;let r;try{r=await api({a:'auth',pin:p})}catch(e){if(p===ADMIN_PIN)r={role:'org'}}
+ async adm(){const p=prompt('Organiser or sponsor PIN');if(p===null)return;let r;try{r=await api({a:'auth',pin:p})}catch(e){return toast('Login service unavailable: '+(e.message||'check connection'))}
   if(!r)return toast('Wrong PIN');S.role=r.role;S.sp=r.name||ORGANISER;S.pin=p;S.tab='admin';await load();window.scrollTo(0,0)},
  out(){S.role=null;S.pin='';S.thread=null;S.tab='raffle';load()},
  async save(){await DB.set('raffle','config',{prize:$('#ap').value.trim(),desc:$('#ad').value.trim(),img:$('#ai').value.trim(),drawDate:$('#at').value});toast('Prize saved');load()},
