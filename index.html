@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en-ZA"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Monthly Free Raffle</title>
+<meta name="theme-color" content="#0B3D2E">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<style>
+:root{--ink:#0B3D2E;--ink2:#14573f;--g:#007749;--tk:#FFB81C;--co:#FFB81C;--bg:#F2F7F3;--tx:#10261c;--mu:#5a7366;--ok:#007749;--r:18px}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.5 "Trebuchet MS",Verdana,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:520px;margin:0 auto;padding:0 16px 40px}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.15;margin:0}
+.top{background:linear-gradient(135deg,var(--ink),var(--g));border-bottom:5px solid var(--tk);color:#fff;padding:22px 16px 90px;text-align:center}
+.top h1{font-size:30px}.top p{margin:8px auto 0;max-width:380px;color:#cfe8d9}
+.prize{margin-top:-70px;background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:0 10px 30px rgba(11,61,46,.2)}
+.prize img{width:100%;max-height:230px;object-fit:cover;display:block}
+.pb{padding:18px}.pb h2{font-size:26px}.pb p{color:var(--mu);margin:6px 0 0}
+.cd{display:flex;gap:8px;margin-top:14px}.cd div{flex:1;background:var(--bg);border-radius:12px;text-align:center;padding:8px 0}
+.cd b{display:block;font:700 24px Georgia,serif}.cd small{color:var(--mu);font-size:12px}
+.stub{margin-top:18px;background:var(--tk);border-radius:var(--r);position:relative;padding:20px;color:#3a2a00}
+.stub:before,.stub:after{content:"";position:absolute;top:50%;width:22px;height:22px;background:var(--bg);border-radius:50%;margin-top:-11px}
+.stub:before{left:-11px}.stub:after{right:-11px}
+.stub h3{font-size:22px;margin-bottom:12px}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+input,textarea{width:100%;font:inherit;padding:12px;border-radius:12px;border:2px solid transparent;background:#fff;color:var(--tx)}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.btn{width:100%;margin-top:14px;padding:14px;border:0;border-radius:14px;background:var(--ink);color:#fff;font:700 17px inherit;font-family:inherit;cursor:pointer}
+.btn.co{background:var(--co);color:var(--ink)}.btn.g{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn.sm{width:auto;margin:0;padding:8px 12px;font-size:14px}
+.done{text-align:center}.done .no{font:700 44px Georgia,serif}
+.card{background:#fff;border-radius:var(--r);padding:16px;margin-top:16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eee}
+.row:last-child{border:0}.row small{color:var(--mu);display:block}
+.badge{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:#e6f7ef;color:var(--ok)}
+.mu{color:var(--mu)}.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;max-width:90%;z-index:9}
+.win{background:var(--ink);color:#fff;text-align:center;padding:26px 16px;border-radius:var(--r);margin-top:16px}
+.win .nm{font:700 34px Georgia,serif;color:var(--tk);min-height:42px}
+.foot{text-align:center;margin-top:26px;font-size:13px;color:var(--mu)}.foot a{color:var(--mu)}
+.nav{display:flex;gap:6px;margin:14px 0 0;background:#fff;border-radius:99px;padding:5px;box-shadow:0 4px 14px rgba(11,61,46,.1)}
+.nav button{flex:1;border:0;background:none;padding:9px 4px;border-radius:99px;font:700 14px inherit;font-family:inherit;color:var(--mu);cursor:pointer}.nav button.on{background:var(--ink);color:var(--tk)}
+.cp{border-left:6px solid var(--tk)}.code{font:700 22px monospace;background:var(--bg);border:2px dashed var(--g);border-radius:12px;padding:10px;text-align:center;margin-top:10px;letter-spacing:2px}
+#ml{max-height:340px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px 0}
+.m{max-width:80%;padding:8px 12px;border-radius:14px;white-space:pre-wrap}.m.me{align-self:flex-end;background:var(--ink);color:#fff}.m.ot{align-self:flex-start;background:var(--bg)}
+.m small{display:block;font-size:11px;opacity:.6}.st{margin-top:12px;margin-bottom:0}hr{border:0;border-top:1px solid #eee;margin:20px 0}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .4s}}@keyframes pop{from{transform:scale(.9);opacity:0}}
+</style></head><body>
+<div class="top"><h1>Monthly free raffle</h1><p>Enter once a month. No payment, no catch. One winner every month.</p></div>
+<main id="app"></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ===== SETTINGS ===== */
+const FB_CONFIG=null; /* paste your Firebase web config object here to share entries between phones */
+const ADMIN_PIN='2468'; /* change this */
+const ORGANISER='Salcoms Digital Solutions';
+const API='/api/push'; /* Netlify function that sends push notifications */
+/* ==================== */
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mk=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+const mlabel=k=>new Date(k+'-15').toLocaleDateString('en-ZA',{month:'long',year:'numeric'});
+let fs=null;if(FB_CONFIG&&window.firebase){try{firebase.initializeApp(FB_CONFIG);fs=firebase.firestore()}catch(e){console.warn(e)}}
+const LS={g:k=>{try{return JSON.parse(localStorage.getItem('rf_'+k)||'null')}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem('rf_'+k,JSON.stringify(v))}catch(e){}}};
+const DB={
+ async get(c,id){if(fs){const d=await fs.collection(c).doc(id).get();return d.exists?d.data():null}return (LS.g(c)||{})[id]||null},
+ async set(c,id,o){if(fs)return fs.collection(c).doc(id).set(o,{merge:true});const a=LS.g(c)||{};a[id]={...(a[id]||{}),...o};LS.s(c,a)},
+ async del(c,id){if(fs)return fs.collection(c).doc(id).delete();const a=LS.g(c)||{};delete a[id];LS.s(c,a)},
+ async list(c,f,v){if(fs){let q=fs.collection(c);if(f)q=q.where(f,'==',v);return (await q.get()).docs.map(d=>({...d.data(),id:d.id}))}
+  return Object.entries(LS.g(c)||{}).map(([id,o])=>({...o,id})).filter(o=>!f||o[f]===v)}
+};
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)};
+const today=()=>new Date().toISOString().slice(0,10),first=n=>String(n||'').split(' ')[0];
+const u8=b=>{const p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+const api=async b=>{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw new Error(r.status);return r.json()};
+let me=LS.g('me');if(!me){me={id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2))};LS.s('me',me)}
+let S={cfg:{},entries:[],winners:[],coupons:[],msgs:[],threads:[],tab:'raffle',role:null,sp:'',pin:'',thread:null,mine:LS.g('mine')||{},cp:LS.g('cp')||{},push:!!LS.g('push'),sponsors:[],prefs:LS.g('prefs')||[],drawing:false,shown:null};
+const h0=location.hash.slice(1);if(['coupons','chat'].includes(h0))S.tab=h0;
+async function load(){const m=mk();S.cfg=(await DB.get('raffle','config'))||{};S.entries=await DB.list('entries','month',m);S.winners=(await DB.list('winners')).sort((a,b)=>b.month.localeCompare(a.month));S.coupons=(await DB.list('coupons')).sort((a,b)=>b.at-a.at);if(S.role==='org')S.threads=(await DB.list('threads')).sort((a,b)=>b.at-a.at);if(!S.sponsors.length)try{S.sponsors=(await (await fetch(API)).json()).sponsors||[]}catch(e){}
+ await loadMsgs(1)}
+async function loadMsgs(r){const id=S.role==='org'?S.thread:me.id;S.msgs=id?(await DB.list('msgs','sub',id)).sort((a,b)=>a.at-b.at):[];if(r)render();else paintMsgs()}
+function paintMsgs(){const e=$('#ml');if(!e)return;const n=e.scrollHeight-e.scrollTop-e.clientHeight<40;e.innerHTML=msgsHTML();if(n)e.scrollTop=e.scrollHeight}
+function msgsHTML(){const mf=S.role==='org'?'o':'s';return S.msgs.map(m=>`<div class="m ${m.from===mf?'me':'ot'}">${esc(m.text)}<small>${new Date(m.at).toLocaleString('en-ZA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small></div>`).join('')||'<p class="mu">No messages yet. Say hello!</p>'}
+function cdown(){const d=S.cfg.drawDate?new Date(S.cfg.drawDate+'T18:00:00'):null;if(!d)return'';const ms=d-Date.now();if(ms<=0)return'<p class="mu" style="margin-top:12px">The draw date has arrived. The winner will be announced soon.</p>';
+ const D=Math.floor(ms/864e5),H=Math.floor(ms%864e5/36e5),M=Math.floor(ms%36e5/6e4);return`<div class="cd"><div><b>${D}</b><small>days</small></div><div><b>${H}</b><small>hours</small></div><div><b>${M}</b><small>minutes</small></div></div>`}
+const notify=()=>S.push||!('PushManager' in window)?'':`<div class="card"><h3>Get coupons &amp; offers</h3><p class="mu">Turn on notifications for sponsor offers, new coupons and a message if you win.</p><button class="btn co" data-a="pushon">Turn on notifications</button></div>`;
+const prefsCard=()=>S.sponsors.length?`<div class="card"><h3>Choose your sponsors</h3><p class="mu" style="margin:4px 0 8px">You only get adverts and coupons from the sponsors you tick.</p>${S.sponsors.map(n=>`<label style="display:flex;gap:10px;align-items:center;font-weight:400;margin:6px 0"><input type="checkbox" style="width:auto" data-a="pref" data-n="${esc(n)}" ${S.prefs.includes(n)?'checked':''}>${esc(n)}</label>`).join('')}</div>`:'';
+function render(){const t=S.tab;let h=`<div class="nav">${[['raffle','Raffle'],['coupons','Coupons'],['chat','Chat']].concat(S.role?[['admin',S.role==='org'?'Organiser':'Sponsor']]:[]).map(([k,l])=>`<button class="${t===k?'on':''}" data-a="tab" data-t="${k}">${l}</button>`).join('')}</div>`;
+ h+=t==='coupons'?vCoupons():t==='chat'?vChat():t==='admin'&&S.role?adminHTML():vRaffle();
+ h+=`<div class="foot">Run by ${esc(ORGANISER)} · <a href="#" data-a="${S.role?'out':'adm'}">${S.role?'Log out':'Organiser / sponsor login'}</a></div>`;
+ $('#app').innerHTML=h;paintMsgs()}
+function vRaffle(){const m=mk(),c=S.cfg,mine=S.mine[m];
+ let h=`<div class="prize pop" style="margin-top:16px">${c.img?`<img src="${esc(c.img)}" alt="Prize">`:''}<div class="pb"><h2>${esc(c.prize||'This month’s prize is coming soon')}</h2><p>${esc(c.desc||'Check back shortly to see what you can win.')}</p>${cdown()}</div></div>`;
+ h+=mine?`<div class="stub done pop"><h3>You’re in the ${mlabel(m)} draw</h3><div class="no">#${esc(mine.no)}</div><p>Good luck, ${esc(first(mine.name))}. If you win, we’ll message you in the Chat tab${S.push?' and send a notification':''}. Turn on notifications so you don’t miss it.</p></div>`
+ :`<div class="stub"><h3>Get your free entry</h3><label for="n">Full name</label><input id="n" autocomplete="name" value="${esc(me.name||'')}"><p style="font-size:13px;margin:10px 0 0">No cell number needed. We’ll contact you through the in-app chat.</p><label style="display:flex;gap:8px;font-weight:400;align-items:flex-start"><input id="ok" type="checkbox" style="width:auto;margin-top:5px">I agree that ${esc(ORGANISER)} may message me in this app if I win, and send me sponsor offers and coupons. One entry per person per month.</label><button class="btn" data-a="enter">Enter the ${mlabel(m)} draw</button></div>`;
+ h+=notify()+prefsCard()+`<p class="mu" style="text-align:center;margin-top:12px">${S.entries.length} ${S.entries.length===1?'entry':'entries'} so far this month</p>`;
+ if(S.winners.length)h+=`<div class="card"><h3>Past winners</h3>${S.winners.map(w=>`<div class="row"><span><b>${esc(first(w.name))}</b> #${esc(w.no)}<small>${esc(w.prize||'')}</small></span><span class="mu">${mlabel(w.month)}</span></div>`).join('')}</div>`;
+ return h+`<div class="card"><h3>How it works</h3><p class="mu">Enter once each month with your name. At the end of the month one entry is picked at random. The prize is goods, not cash, and it is free to enter. The winner is messaged in the app and must claim within 14 days or a new winner is drawn.</p></div>`}
+function vCoupons(){const L=S.coupons.filter(c=>(!c.expiry||c.expiry>=today())&&S.prefs.includes(c.sponsor));
+ return notify()+prefsCard()+(L.length?L.map(c=>{const k=S.cp[c.id];return`<div class="card cp"><small class="mu">${esc(c.sponsor)}</small><h3>${esc(c.title)}</h3>${c.terms?`<p class="mu" style="margin:4px 0 0">${esc(c.terms)}</p>`:''}${c.expiry?`<small class="mu">Valid until ${esc(c.expiry)}</small>`:''}${k?`<div class="code" ${k.used?'style="text-decoration:line-through;opacity:.5"':''}>${esc(c.code)}</div><button class="btn g sm st" data-a="used" data-id="${esc(c.id)}">${k.used?'Mark as unused':'Mark as used'}</button>`:`<button class="btn st" data-a="claim_c" data-id="${esc(c.id)}">Claim coupon</button>`}</div>`}).join(''):`<div class="card"><h3>No coupons right now</h3><p class="mu">${S.prefs.length?'Coupons from your sponsors will show up here.':'Tick the sponsors you want above and their coupons will show up here.'}</p></div>`)}
+function vChat(){return`<div class="card"><h3>Chat with ${esc(ORGANISER)}</h3><p class="mu" style="margin:4px 0 8px">Your number stays private. This is our only way to reach you.</p><div id="ml"></div><textarea id="cm" rows="2" placeholder="Type a message"></textarea><button class="btn" data-a="send">Send</button></div>`}
+const adForm=()=>`<h3>Send an advert</h3><p class="mu">Goes as a push notification to every subscriber who turned notifications on.</p><label for="at1">Headline</label><input id="at1" maxlength="60"><label for="ab">Message</label><textarea id="ab" rows="2" maxlength="140"></textarea><p style="font-weight:700;margin:14px 0 0">Attach a coupon (optional)</p><label for="cc">Coupon code</label><input id="cc" style="text-transform:uppercase"><label for="ct">Terms</label><input id="ct" placeholder="e.g. 10% off any burger"><label for="ce">Expiry date</label><input id="ce" type="date"><button class="btn co" data-a="advert">Send to subscribers</button>`;
+function adminHTML(){if(S.role!=='org')return`<div class="card" id="adm"><p class="mu">Signed in as sponsor <b>${esc(S.sp)}</b></p>${adForm()}</div>`;
+ const m=mk(),c=S.cfg,w=S.winners.find(x=>x.month===m);
+ let inbox=S.thread?`<button class="btn g sm" data-a="back">← All chats</button><h3 style="margin-top:12px">${esc((S.threads.find(t=>t.id===S.thread)||{}).name||'Subscriber')}</h3><div id="ml"></div><textarea id="cm" rows="2" placeholder="Reply"></textarea><button class="btn" data-a="send">Send reply</button>`
+ :S.threads.map(t=>`<div class="row"><span><b>${esc(t.name)}</b><small>${esc((t.last||'').slice(0,50))}</small></span><button class="btn sm" data-a="open" data-id="${esc(t.id)}">Open</button></div>`).join('')||'<p class="mu">No chats yet.</p>';
+ return`<div class="card" id="adm"><h3>Organiser</h3><label for="ap">Prize name</label><input id="ap" value="${esc(c.prize||'')}"><label for="ad">Description</label><textarea id="ad" rows="3">${esc(c.desc||'')}</textarea><label for="ai">Photo link (optional)</label><input id="ai" value="${esc(c.img||'')}" placeholder="https://..."><label for="at">Draw date</label><input id="at" type="date" value="${esc(c.drawDate||'')}"><button class="btn" data-a="save">Save prize</button>
+ <h3 style="margin-top:24px">Draw for ${mlabel(m)}</h3><p class="mu">${S.entries.length} entries.</p>
+ ${w?`<div class="win"><div>Winner</div><div class="nm">${esc(w.name)} #${esc(w.no)}</div><div style="margin-top:12px"><button class="btn sm co" data-a="claim">${w.claimed?'Marked as claimed':'Mark prize as claimed'}</button> <button class="btn sm g" style="background:#fff" data-a="redraw">Draw again</button></div></div>`
+ :`<div class="win" id="stage"><div>Ready when you are</div><div class="nm" id="nm">${S.shown?esc(S.shown):'—'}</div><button class="btn co" data-a="draw" ${S.entries.length?'':'disabled'}>Draw the winner</button></div>`}
+ <hr>${adForm()}<hr><h3>Chats</h3>${inbox}<hr><h3>Entries</h3>${S.entries.map(e=>`<div class="row"><span>#${esc(e.no)} ${esc(e.name)}</span><button class="btn sm g" data-a="rm" data-id="${esc(e.id)}">Remove</button></div>`).join('')||'<p class="mu">No entries yet.</p>'}</div>`}
+const push=(to,title,body,url)=>api({a:'send',pin:S.pin,to,title,body,url});
+const A={
+ tab(d){S.tab=d.t;if(d.t!=='admin')S.thread=null;loadMsgs(1)},
+ async pushon(){try{if(!('serviceWorker' in navigator)||!('PushManager' in window))return toast('Not supported here. On iPhone, add the app to your Home Screen first');if(await Notification.requestPermission()!=='granted')return toast('Notifications are blocked in your browser settings');
+  const reg=await navigator.serviceWorker.ready,{key}=await (await fetch(API)).json(),sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(key)});await api({a:'sub',uid:me.id,sub,prefs:S.prefs});LS.s('push',1);S.push=true;toast('Notifications are on');render()}catch(e){toast('Could not turn on notifications')}},
+ pref(d){const n=d.n;S.prefs=S.prefs.includes(n)?S.prefs.filter(x=>x!==n):S.prefs.concat(n);LS.s('prefs',S.prefs);if(S.push)api({a:'prefs',uid:me.id,prefs:S.prefs}).catch(()=>{});render()},
+ async enter(){const name=$('#n').value.trim(),m=mk();if(name.length<2)return toast('Enter your full name');if(!$('#ok').checked)return toast('Tick the box to agree');
+  try{const id=m+'_'+me.id,ex=await DB.get('entries',id);me.name=name;LS.s('me',me);if(ex){S.mine[m]={no:ex.no,name:ex.name};LS.s('mine',S.mine);toast('You’re already entered this month');return load()}
+   const no=String(S.entries.length+1).padStart(3,'0');await DB.set('entries',id,{name,uid:me.id,month:m,no,at:Date.now()});S.mine[m]={no,name};LS.s('mine',S.mine);toast('You’re in. Good luck!');load()}catch(e){toast('Could not enter. Check your connection and try again')}},
+ async adm(){const p=prompt('Organiser or sponsor PIN');if(p===null)return;let r;try{r=await api({a:'auth',pin:p})}catch(e){if(p===ADMIN_PIN)r={role:'org'}}
+  if(!r)return toast('Wrong PIN');S.role=r.role;S.sp=r.name||ORGANISER;S.pin=p;S.tab='admin';await load();window.scrollTo(0,0)},
+ out(){S.role=null;S.pin='';S.thread=null;S.tab='raffle';load()},
+ async save(){await DB.set('raffle','config',{prize:$('#ap').value.trim(),desc:$('#ad').value.trim(),img:$('#ai').value.trim(),drawDate:$('#at').value});toast('Prize saved');load()},
+ async rm(d){if(!confirm('Remove this entry?'))return;await DB.del('entries',d.id);load()},
+ async draw(){if(S.drawing||!S.entries.length)return;if(!confirm('Draw the winner for '+mlabel(mk())+'? This is final.'))return;S.drawing=true;
+  const a=new Uint32Array(1);crypto.getRandomValues(a);const win=S.entries[a[0]%S.entries.length],nm=$('#nm'),fast=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(!fast)for(let i=0;i<22;i++){nm.textContent=S.entries[Math.floor(Math.random()*S.entries.length)].name;await new Promise(r=>setTimeout(r,60+i*12))}
+  const at=Date.now(),txt='🏆 Congratulations '+first(win.name)+'! You won '+(S.cfg.prize||'this month’s prize')+'. Reply here and we’ll arrange your prize. Please claim within 14 days.';
+  await DB.set('winners',mk(),{month:mk(),name:win.name,uid:win.uid,no:win.no,prize:S.cfg.prize||'',drawnAt:at,entries:S.entries.length,claimed:false});
+  await DB.set('msgs','m'+at,{sub:win.uid,from:'o',text:txt,at});await DB.set('threads',win.uid,{name:win.name,last:txt,at,from:'o'});
+  push(win.uid,'You won the raffle! 🏆','Open the app to claim your prize.','/#chat').catch(()=>{});S.drawing=false;toast('Winner saved and messaged');load()},
+ async claim(){await DB.set('winners',mk(),{claimed:true});load()},
+ async redraw(){if(!confirm('Remove this winner and draw again?'))return;await DB.del('winners',mk());load()},
+ async advert(){const title=$('#at1').value.trim(),body=$('#ab').value.trim(),code=$('#cc').value.trim().toUpperCase();if(!title||!body)return toast('Add a headline and message');
+  const by=S.sp;if(code){await DB.set('coupons','c'+Date.now(),{sponsor:by,title:$('#ct').value.trim()||title,code,terms:body,expiry:$('#ce').value,at:Date.now()})}
+  try{const r=await push(null,by+': '+title,body,code?'/#coupons':'/');toast('Sent to '+r.sent+' subscriber'+(r.sent===1?'':'s'))}catch(e){toast(code?'Coupon saved. Push needs the server function':'Could not send. Is the server function deployed?')}load()},
+ async claim_c(d){S.cp[d.id]={used:false};LS.s('cp',S.cp);render()},
+ used(d){S.cp[d.id].used=!S.cp[d.id].used;LS.s('cp',S.cp);render()},
+ async send(){const el=$('#cm'),text=el.value.trim();if(!text)return;const org=S.role==='org',sub=org?S.thread:me.id,at=Date.now();
+  if(!org&&!me.name){const n=prompt('Your first name, so we know who we’re talking to');if(!n)return;me.name=n.trim();LS.s('me',me)}
+  const nm=org?(S.threads.find(t=>t.id===sub)||{}).name:me.name;el.value='';
+  await DB.set('msgs','m'+at,{sub,from:org?'o':'s',text,at});await DB.set('threads',sub,{name:nm,last:text,at,from:org?'o':'s'});
+  if(org)push(sub,ORGANISER+' sent you a message',text.slice(0,100),'/#chat').catch(()=>{});await loadMsgs(0);if(org)S.threads=(await DB.list('threads')).sort((a,b)=>b.at-a.at)},
+ open(d){S.thread=d.id;loadMsgs(1)},back(){S.thread=null;loadMsgs(1)}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;e.preventDefault();const f=A[b.dataset.a];f&&f(b.dataset)});
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+setInterval(()=>{if(S.drawing)return;if(S.tab==='chat'||S.thread)loadMsgs(0).catch(()=>{});else if(!document.activeElement.matches('input,textarea')&&S.tab!=='admin')render()},6000);
+load().catch(e=>{console.warn(e);render()});
+</script></body></html>
