@@ -6,8 +6,8 @@ Deploy the contents of this folder to Netlify. The site must be served over HTTP
 ## Required Netlify environment variables
 In Netlify: Site configuration → Environment variables, add:
 
-- `VAPID_PUBLIC_KEY` = `BI4k07_VRZyhUMGtAsIdWzmWhnSMNElJrl66GtlE-bQRIXw7Xh4_z-rMb1cK0VlSuUNbRJc9xD8Z78MmzpPh0rI`
-- `VAPID_PRIVATE_KEY` = the private key supplied with the fixed ZIP handover (keep it secret; never put it in client-side files)
+- `VAPID_PUBLIC_KEY` = `BFivL9UOpPgt_JHYl5XStioAAwxUocCM_9v-jDrZKrBAUiXAOyJGsjptAajELftgPHaxVyI8D17JC9oSFH5Vml0`
+- `VAPID_PRIVATE_KEY` = set this in Netlify if possible. The supplied private key is also included as a server-side fallback in `netlify/functions/push.mjs` (never expose or reuse it elsewhere).
 - `ADMIN_PIN` = your organiser PIN (choose a new private PIN)
 - `VAPID_SUBJECT` = `mailto:you@yourdomain.co.za` (must be a real address, NOT example.com. Apple's push service rejects fake subjects, so iPhones get nothing)
 
