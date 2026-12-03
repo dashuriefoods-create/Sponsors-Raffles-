@@ -9,7 +9,7 @@ In Netlify: Site configuration → Environment variables, add:
 - `VAPID_PUBLIC_KEY` = `BI4k07_VRZyhUMGtAsIdWzmWhnSMNElJrl66GtlE-bQRIXw7Xh4_z-rMb1cK0VlSuUNbRJc9xD8Z78MmzpPh0rI`
 - `VAPID_PRIVATE_KEY` = the private key supplied with the fixed ZIP handover (keep it secret; never put it in client-side files)
 - `ADMIN_PIN` = your organiser PIN (choose a new private PIN)
-- `VAPID_SUBJECT` = `mailto:you@yourdomain.co.za` (replace with a monitored address)
+- `VAPID_SUBJECT` = `mailto:you@yourdomain.co.za` (must be a real address, NOT example.com. Apple's push service rejects fake subjects, so iPhones get nothing)
 
 Optional:
 - `ORGANISER` = Salcoms Digital Solutions
@@ -24,3 +24,11 @@ The previous ZIP contained a VAPID private key in the function source and fixed 
 Push notifications require HTTPS, browser notification permission, a registered service worker, and a valid VAPID key pair. On iPhone, the user generally needs to install the site to the Home Screen before enabling web push. On Android, use a supported browser and allow notifications for the site.
 
 If setup fails, the app now displays the actual error message rather than a generic failure toast. Check the browser console and Netlify function logs for server-side errors.
+
+
+## Fixes in this revision
+- Server returns the real push-service error; app shows it.
+- Key-change check (old subscription vs new VAPID key) had a broken regex; fixed so stale subscriptions are replaced.
+- New subscribers default to all sponsors so adverts reach them (before, nobody ticked = 0 sent).
+- A test notification is sent right after enabling.
+- `VAPID_PRIVATE_KEY` must be the private half of the public key above. If they don't match, sends fail with 401/403.

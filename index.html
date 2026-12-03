@@ -76,7 +76,7 @@ const DB={
 const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)};
 const today=()=>new Date().toISOString().slice(0,10),first=n=>String(n||'').split(' ')[0];
 const u8=b=>{const p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
-const api=async b=>{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw new Error(r.status);return r.json()};
+const api=async b=>{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j};
 let me=LS.g('me');if(!me){me={id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2))};LS.s('me',me)}
 let S={cfg:{},entries:[],winners:[],coupons:[],msgs:[],threads:[],tab:'raffle',role:null,sp:'',pin:'',thread:null,mine:LS.g('mine')||{},cp:LS.g('cp')||{},push:!!LS.g('push'),sponsors:[],prefs:LS.g('prefs')||[],drawing:false,shown:null};
 const h0=location.hash.slice(1);if(['coupons','chat'].includes(h0))S.tab=h0;
@@ -131,13 +131,15 @@ const A={
   let sub=await reg.pushManager.getSubscription();
   if(sub){
     const oldKey=sub.options&&sub.options.applicationServerKey;
-    const oldEncoded=oldKey?btoa(String.fromCharCode(...new Uint8Array(oldKey))).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,''):'';
+    const oldEncoded=oldKey?btoa(String.fromCharCode(...new Uint8Array(oldKey))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''):'';
     if(oldEncoded!==kd.key){await sub.unsubscribe();sub=null}
   }
   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(kd.key)});
+  if(!S.prefs.length&&S.sponsors.length){S.prefs=S.sponsors.slice();LS.s('prefs',S.prefs)}
   const saved=await api({a:'sub',uid:me.id,sub:sub.toJSON(),prefs:S.prefs});
   if(!saved||!saved.ok)throw new Error(saved&&saved.error||'The server did not save your notification token.');
-  LS.s('push',1);S.push=true;toast('Notifications are on');render();
+  LS.s('push',1);S.push=true;render();
+  try{const t=await api({a:'test',uid:me.id});toast(t.sent?'Notifications are on. Test sent.':'Saved, but test failed: '+(t.error||'delivery error'))}catch(e){toast('Saved, but test failed: '+e.message)}
  }catch(e){console.error('Push setup failed:',e);toast('Notifications failed: '+(e.message||'unknown error'))}},
  pref(d){const n=d.n;S.prefs=S.prefs.includes(n)?S.prefs.filter(x=>x!==n):S.prefs.concat(n);LS.s('prefs',S.prefs);if(S.push)api({a:'prefs',uid:me.id,prefs:S.prefs}).catch(()=>{});render()},
  async enter(){const name=$('#n').value.trim(),m=mk();if(name.length<2)return toast('Enter your full name');if(!$('#ok').checked)return toast('Tick the box to agree');
@@ -170,7 +172,7 @@ const A={
  open(d){S.thread=d.id;loadMsgs(1)},back(){S.thread=null;loadMsgs(1)}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;e.preventDefault();const f=A[b.dataset.a];f&&f(b.dataset)});
-if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(()=>{}));
 setInterval(()=>{if(S.drawing)return;if(S.tab==='chat'||S.thread)loadMsgs(0).catch(()=>{});else if(!document.activeElement.matches('input,textarea')&&S.tab!=='admin')render()},6000);
 load().catch(e=>{console.warn(e);render()});
 </script></body></html>
